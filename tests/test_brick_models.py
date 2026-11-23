@@ -142,19 +142,32 @@ def _height_after_force(params, start_height, force_z):
 
 
 def test_press_fit():
-    """Check that the press fit requires a push to seat and resists a light pull.
-
-    A stronger push seats the brick. A light pull releases the loose-fit
-    brick, and a stronger pull releases the press-fit brick.
-    """
-    loose = SimParams(point_stiffness=30_000)
-    tight = SimParams(clearance_mm=-0.005, point_stiffness=30_000)
+    """With the README's realistic settings, a 2x2 needs ~4 N to seat or pull
+    off, like a real one. A loose-fit brick comes off under a light pull."""
+    loose = SimParams(point_stiffness=60_000)
+    tight = SimParams(clearance_mm=-0.01, point_stiffness=60_000)
     stud_height = STUD_H_MM * tight.scale * 1e-3
-    assert _height_after_force(tight, 0.004, -0.5) > 0.0001
-    assert abs(_height_after_force(tight, 0.004, -3.0)) < 0.0001
-    assert abs(_height_after_force(tight, 0.0, 0.5)) < 0.0001
+    assert _height_after_force(tight, 0.004, -1.0) > 0.0001       # too light to seat
+    assert abs(_height_after_force(tight, 0.004, -8.0)) < 0.0003  # seats
+    assert abs(_height_after_force(tight, 0.0, 2.0)) < 0.0001     # holds
     assert _height_after_force(loose, 0.0, 0.5) > stud_height
-    assert _height_after_force(tight, 0.0, 2.0) > stud_height
+    assert _height_after_force(tight, 0.0, 8.0) > stud_height     # pulls off
+
+
+def test_grip_force():
+    """The commanded squeeze grips a brick with at least 10 N per finger, so
+    the fingers can seat and pull off press-fit bricks without slipping."""
+    from pydrake.all import SchunkWsgPositionController
+    from physical.arm import specifications as arm
+    controller = SchunkWsgPositionController()
+    context = controller.CreateDefaultContext()
+    width = brick_info(BrickSpec(2, 2), SimParams()).width
+    controller.get_desired_position_input_port().FixValue(context, [width - arm.FINGER_SQUEEZE])
+    controller.get_force_limit_input_port().FixValue(context, [40.0])
+    controller.get_state_input_port().FixValue(context, [-width / 2, width / 2, 0, 0])
+    Simulator(controller, context).AdvanceTo(1.0)
+    force = controller.get_generalized_force_output_port().Eval(context)
+    assert min(abs(force)) >= 10.0
 
 
 def test_point_stiffness_changes_pull_off():

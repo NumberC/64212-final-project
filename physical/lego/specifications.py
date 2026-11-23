@@ -5,19 +5,35 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
-# Real LEGO dimensions (mm), multiplied by SimParams.scale in the simulation.
-PITCH_MM = 8.0            # stud-to-stud spacing
-SIDE_GAP_MM = 0.1         # each outer face is inset 0.1 mm from the grid
-BRICK_H_MM = 9.6          # brick height (without stud)
-PLATE_H_MM = 3.2          # plate height (1/3 brick)
-STUD_D_MM = 4.8           # stud diameter
-STUD_H_MM = 1.7           # stud height
-TOP_THICK_MM = 1.0        # thickness of the top deck
-# Outer wall thickness is derived so that a stud just touches the inner wall
-# (half-width 3.9 - stud reach 2.4 = 1.5 mm); clearance is then removed.
-ABS_DENSITY = 1050.0      # kg/m^3
-# Real 2x4 brick weighs ~2.3 g, i.e. ~46% of its solid envelope.
-FILL_FRACTION = 0.46
+# Real LEGO dimensions (mm). Everything below is real scale; the simulation
+# multiplies lengths by SimParams.scale, so mass grows as scale**3.
+# Sources:
+#   [D] measured drawing of a 2x4 brick (part 3001), C. Bartneck, 2019:
+#       https://www.bartneck.de/wp-content/uploads/2019/04/lego-2x4-brick-dimensions-measurements-3001.pdf
+#   [B] https://brickfact.com/blog/guidebooks/lego-brick-dimensions
+#   [K] https://kapycad.com/en/academy/standards/lego-system
+PITCH_MM = 8.0            # stud-to-stud spacing [D][B]
+SIDE_GAP_MM = 0.1         # each outer face is inset 0.1 mm from the grid; 2x4 = 31.8 x 15.8 [D][B]
+BRICK_H_MM = 9.6          # brick height without stud [D][B]
+PLATE_H_MM = 3.2          # plate height (1/3 brick) [B]
+STUD_D_MM = 4.8           # stud diameter, nominal; real studs measure 4.87-4.90 [D][B][K]
+STUD_H_MM = 1.7           # stud height; sources range 1.6-1.8 [D][B][K]
+TOP_THICK_MM = 1.0        # thickness of the top deck [D]
+# Not constants, derived in brick_models._primitives from the values above:
+# - Tube outer diameter = 2 * (sqrt(2)/2 * pitch - stud radius) = 6.51 mm, so a
+#   tube touches its 4 surrounding studs [D][K].
+# - Wall contact thickness = 3.9 - (4 + 2.4 - 4) = 1.5 mm, so a stud touches the
+#   wall. Real outer walls are 1.2 mm with small inner ribs that close the gap
+#   to the studs [D][K]; the 1.5 mm wall models the rib contact.
+# Mass: a real 2x4 weighs 2.32 g (BrickLink figure, https://tilt.day/weight/lego-brick).
+# ABS is 1.060-1.080 g/cm^3 (https://en.wikipedia.org/wiki/Acrylonitrile_butadiene_styrene).
+ABS_DENSITY = 1070.0      # kg/m^3
+REAL_2X4_MASS_KG = 2.32e-3
+# Fraction of the solid envelope that is plastic (~0.45). Dimensionless, so it
+# holds at any scale.
+FILL_FRACTION = REAL_2X4_MASS_KG / (
+    ABS_DENSITY * (4 * PITCH_MM - 2 * SIDE_GAP_MM) * (2 * PITCH_MM - 2 * SIDE_GAP_MM)
+    * BRICK_H_MM * 1e-9)
 
 # Colors (RGBA, 0..1). Distinct hues to make the classifier's job tractable.
 COLORS: Dict[str, Tuple[float, float, float, float]] = {

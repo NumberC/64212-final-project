@@ -32,8 +32,7 @@ TIME_COST = 0.01  # reward per second of robot time; a placed brick is worth 1
 GRAZE = 0.0005    # a pad passing this close to a neighbor's face hits it (m)
 CLEARANCE = 0.10  # hover height above a pick or a place (m)
 PLACE_GAP = 0.001 # let go this far above the seated pose (m)
-PRESS_TRAVEL = 0.005  # extra downward gripper travel past the seat (m)
-# PRESS_TRAVEL is used in press-fit mode to push extra down 
+PRESS_STUDS = 1.5  # press-fit mode: gripper travel past the seat, in stud heights
 
 _GAP = lego.SIDE_GAP_MM / lego.PITCH_MM  # brick face inset from its cells, in studs
 
@@ -76,10 +75,12 @@ def pick_and_place(info, X_WB_pick, X_WB_place, axis="short") -> list:
     X_BG, width = overhead_grasp(info, axis)
     lift = RigidTransform([0, 0, CLEARANCE])
     X_WG_pick = X_WB_pick @ X_BG
-    # With a press fit, keep the fingers closed through the seated pose.
-    release_offset = -PRESS_TRAVEL if lego.PARAMS.press_fit else PLACE_GAP
+    # With a press fit, push the brick down onto its studs before letting go.
+    release_offset = -PRESS_STUDS * info.stud_height if lego.PARAMS.press_fit else PLACE_GAP
     X_WG_place = RigidTransform([0, 0, release_offset]) @ X_WB_place @ X_BG
-    opened, closed = width + arm.FINGER_OPEN_MARGIN, max(width - arm.FINGER_SQUEEZE, 0.0)
+    # `closed` may be negative: the fingers stop on the brick, and the grip force
+    # comes from how far past the brick they are commanded.
+    opened, closed = width + arm.FINGER_OPEN_MARGIN, width - arm.FINGER_SQUEEZE
     return [
         arm_motion.Waypoint(lift @ X_WG_pick, opened),
         arm_motion.Waypoint(X_WG_pick, opened),

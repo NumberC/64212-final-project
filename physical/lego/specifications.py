@@ -37,13 +37,18 @@ class SimParams:
     """How the brick is simulated (shared by every brick in a scene)."""
     scale: float = 2.0
     collision: str = "interlock"        # "interlock" | "box"
-    clearance_mm: float = 0.15          # real-scale mm, removed from walls/tubes
+    clearance_mm: float = 0.15          # real-scale mm; negative creates interference (press)
     mu_static: float = 0.6              # ABS-on-ABS is ~0.3-0.5; a bit higher helps grasping
     mu_dynamic: float = 0.5
     contact_model: str = "point"        # "point" | "hydroelastic"
     hydroelastic_modulus: float = 5.0e7 # Pa, only used for hydroelastic
     hunt_crossley_dissipation: float = 1.0
     mass_override: Optional[float] = None  # kg; None = derived from size
+    point_stiffness: Optional[float] = None  # N/m; None = Drake default
+
+    @property
+    def press_fit(self) -> bool:
+        return self.collision == "interlock" and self.clearance_mm < 0
 
 
 PARAMS = SimParams()

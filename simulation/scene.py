@@ -47,9 +47,10 @@ def _plate(name, studs, origin, color):
 
 
 def _brick(name, W, L, x, y, rotation, level, color, origin):
-    """Directive for a free brick dropped just above a seat."""
+    """Directive for a free brick at its initial seat."""
     tx, ty, tz = brick_models.world_pose(W, L, x, y, rotation, level, origin).translation()
-    tz += lego.SPAWN_CLEARANCE * (level + 1)
+    if not lego.PARAMS.press_fit:
+        tz += lego.SPAWN_CLEARANCE * (level + 1)
     return f"""directives:
 - add_model:
     name: {name}

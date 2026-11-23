@@ -51,6 +51,21 @@ uv run main.py train --seed 0
 command (`uv run main.py --contact hydroelastic run ...`) and change how bricks
 are simulated. With `box`, bricks have no studs and builds fail.
 
+## Simulating LEGO clutch force
+
+```sh
+uv run main.py --clearance-mm -0.005 --point-stiffness 30000 run --planner scripted
+uv run pytest tests/test_brick_models.py -k "press_fit or stiffness"
+```
+
+A negative `--clearance-mm` (real-LEGO mm; the sim is 2× scale) makes the studs
+overlap the walls and tubes of the brick above. The resulting contact forces
+hold bricks together by friction (2×2 pull-off ≈ 0.9 N with these uncalibrated
+values). `--point-stiffness` (N/m) applies to every brick contact, including
+the gripper fingers. Press fit only works with point contact, not
+hydroelastic. Bricks spawn seated, and the gripper pushes 1 mm past the seat
+before opening.
+
 ## Layout
 
 ```

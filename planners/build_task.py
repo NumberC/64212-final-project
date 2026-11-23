@@ -32,7 +32,7 @@ TIME_COST = 0.01  # reward per second of robot time; a placed brick is worth 1
 GRAZE = 0.0005    # a pad passing this close to a neighbor's face hits it (m)
 CLEARANCE = 0.10  # hover height above a pick or a place (m)
 PLACE_GAP = 0.001 # let go this far above the seated pose (m)
-PRESS_TRAVEL = 0.001  # extra downward gripper travel past the seat (m)
+PRESS_TRAVEL = 0.005  # extra downward gripper travel past the seat (m)
 # PRESS_TRAVEL is used in press-fit mode to push extra down 
 
 _GAP = lego.SIDE_GAP_MM / lego.PITCH_MM  # brick face inset from its cells, in studs

@@ -9,6 +9,7 @@
 import argparse
 import dataclasses
 import json
+import math
 
 from physical.lego import specifications as lego
 
@@ -29,6 +30,10 @@ def main():
                         help="brick collision geometry")
     parser.add_argument("--contact", choices=["point", "hydroelastic"],
                         default=lego.PARAMS.contact_model, help="brick contact model")
+    parser.add_argument("--clearance-mm", type=float, default=lego.PARAMS.clearance_mm,
+                        help="real-scale stud clearance in mm (negative gives a press fit)")
+    parser.add_argument("--point-stiffness", type=float, default=lego.PARAMS.point_stiffness,
+                        help="point contact stiffness in N/m")
     commands = parser.add_subparsers(dest="command", required=True)
 
     view = commands.add_parser("view", help="show a final configuration in Meshcat")
@@ -52,8 +57,16 @@ def main():
     train.add_argument("--seed", type=int, default=0)
 
     args = parser.parse_args()
+    if not math.isfinite(args.clearance_mm):
+        parser.error("--clearance-mm must be a number and finite")
+    if args.clearance_mm < 0 and args.collision == "box":
+        parser.error("negative clearance requires interlock collision geometry")
+    if args.point_stiffness is not None and (
+            not math.isfinite(args.point_stiffness) or args.point_stiffness <= 0):
+        parser.error("--point-stiffness must be positive and finite")
     lego.PARAMS = dataclasses.replace(
-        lego.PARAMS, collision=args.collision, contact_model=args.contact)
+        lego.PARAMS, collision=args.collision, contact_model=args.contact,
+        clearance_mm=args.clearance_mm, point_stiffness=args.point_stiffness)
 
     if args.command == "view":
         from physical.lego import final_configurations

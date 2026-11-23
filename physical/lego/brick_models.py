@@ -3,7 +3,10 @@
 Rigid-body simulation cannot model the press fit that holds real LEGO
 together. With collision="interlock" (default) a brick is a hollow shell with
 studs and underside tubes, so a seated brick is locked sideways by geometry
-but held down only by gravity; "box" is a single box held by friction.
+but held down only by gravity; 
+Positive clearance gives a loose fit; negative clearance lets Drake
+approximate a press fit through compliant contact and friction. 
+"box" is a single box held by friction.
 
 Brick frame B: origin at the center of the bottom face, +z up, +x along the
 long side (nx studs), +y along the short side (ny studs).
@@ -198,6 +201,9 @@ def _proximity_xml(params: SimParams, info: BrickInfo) -> str:
         f"<drake:hunt_crossley_dissipation>{params.hunt_crossley_dissipation}"
         f"</drake:hunt_crossley_dissipation>",
     ]
+    if params.point_stiffness is not None:
+        lines.append(f"<drake:point_contact_stiffness>{params.point_stiffness:.6g}"
+                     "</drake:point_contact_stiffness>")
     if params.contact_model == "hydroelastic":
         lines += [
             "<drake:compliant_hydroelastic/>",

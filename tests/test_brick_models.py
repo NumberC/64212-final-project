@@ -10,15 +10,15 @@ import numpy as np
 from pydrake.all import (
     AddMultibodyPlantSceneGraph, DiagramBuilder, Parser, Simulator,
     ExternallyAppliedSpatialForce, SpatialForce, AbstractValue, LeafSystem,
-    RigidTransform, AddDefaultVisualization,
+    RigidTransform, AddDefaultVisualization, DiscreteContactApproximation,
 )
 from physical.lego.brick_models import (BrickSpec, brick_info, add_brick, grid_pose,
                                  generate_baseplate_sdf, all_preset_specs)
-from physical.lego.specifications import SimParams
+from physical.lego.specifications import SimParams, STUD_H_MM
 
 
 class Pusher(LeafSystem):
-    """Applies a constant horizontal force to one body after t_on."""
+    """Applies a constant force to one body after t_on."""
     def __init__(self, body_index, force, t_on):
         super().__init__()
         self.b, self.f, self.t_on = body_index, np.array(force), t_on
@@ -112,3 +112,57 @@ def test_stack():
               f"; a {F*1e3:.0f} mN push moves the top brick {moved[coll]*1e3:.2f} mm")
         assert coll == "box" or all(v < 2e-3 for v in settle.values())
     assert moved["interlock"] < 1e-3 < moved["box"]  # studs resist, a plain box slides
+
+
+def _height_after_force(params, start_height, force_z):
+    """Return the final height of a 2×2 brick relative to its seat, in meters.
+
+    Start the brick at `start_height` meters above the seat. After 50 ms,
+    apply `force_z` newtons (positive upward) for another 50 ms.
+    """
+    builder = DiagramBuilder()
+    plant, _ = AddMultibodyPlantSceneGraph(builder, time_step=0.001)
+    plant.set_discrete_contact_approximation(DiscreteContactApproximation.kLagged)
+    parser = Parser(plant)
+    (plate,) = parser.AddModelsFromString(generate_baseplate_sdf(2, 2, params), "sdf")
+    plant.WeldFrames(plant.world_frame(), plant.GetFrameByName("plate", plate))
+    spec = BrickSpec(2, 2)
+    brick = plant.GetBodyByName("brick", add_brick(plant, spec, params=params, parser=parser))
+    plant.Finalize()
+
+    pusher = builder.AddSystem(Pusher(brick.index(), [0, 0, force_z], t_on=0.05))
+    builder.Connect(pusher.get_output_port(), plant.get_applied_spatial_force_input_port())
+    diagram = builder.Build()
+    sim = Simulator(diagram)
+    context = plant.GetMyMutableContextFromRoot(sim.get_mutable_context())
+    seat = grid_pose(brick_info(spec, params), 0, 0, 0).translation()
+    plant.SetFreeBodyPose(context, brick, RigidTransform(seat + [0, 0, start_height]))
+    sim.AdvanceTo(0.1)
+    return plant.EvalBodyPoseInWorld(context, brick).translation()[2] - seat[2]
+
+
+def test_press_fit():
+    """Check that the press fit requires a push to seat and resists a light pull.
+
+    A stronger push seats the brick. A light pull releases the loose-fit
+    brick, and a stronger pull releases the press-fit brick.
+    """
+    loose = SimParams(point_stiffness=30_000)
+    tight = SimParams(clearance_mm=-0.005, point_stiffness=30_000)
+    stud_height = STUD_H_MM * tight.scale * 1e-3
+    assert _height_after_force(tight, 0.004, -0.5) > 0.0001
+    assert abs(_height_after_force(tight, 0.004, -3.0)) < 0.0001
+    assert abs(_height_after_force(tight, 0.0, 0.5)) < 0.0001
+    assert _height_after_force(loose, 0.0, 0.5) > stud_height
+    assert _height_after_force(tight, 0.0, 2.0) > stud_height
+
+
+def test_point_stiffness_changes_pull_off():
+    """Check that increasing point stiffness at fixed clearance resists pull-off.
+
+    The same 2 N pull releases the softer fit and leaves the stiffer fit seated.
+    """
+    soft = SimParams(clearance_mm=-0.005, point_stiffness=30_000)
+    stiff = SimParams(clearance_mm=-0.005, point_stiffness=300_000)
+    assert _height_after_force(soft, 0.0, 2.0) > STUD_H_MM * soft.scale * 1e-3
+    assert abs(_height_after_force(stiff, 0.0, 2.0)) < 0.0001

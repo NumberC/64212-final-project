@@ -1,32 +1,32 @@
 {
   "test": {
-    "teacher": {
-      "completion": 0.416,
-      "placed_fraction": 0.8573214285714286,
-      "seconds_per_brick": 27.279320255257122
+    "scripted": {
+      "completion": 0.556,
+      "placed_fraction": 0.8834777777777779,
+      "seconds_per_brick": 27.28014974276498
     },
-    "bc": {
-      "completion": 0.416,
-      "placed_fraction": 0.8572515873015872,
-      "seconds_per_brick": 27.289174281293796
+    "cloned": {
+      "completion": 0.56,
+      "placed_fraction": 0.8839000000000001,
+      "seconds_per_brick": 27.281975152316864
     },
     "ppo": {
-      "completion": 0.892,
-      "placed_fraction": 0.9763563492063493,
-      "seconds_per_brick": 27.169462716379602
+      "completion": 0.85,
+      "placed_fraction": 0.9639142857142858,
+      "seconds_per_brick": 27.194050412863724
     }
   },
   "configs": {
     "4by4Square": {
       "bricks": 2,
       "ceiling": 2,
-      "teacher": {
+      "scripted": {
         "placed": 2,
         "completion": 1.0,
         "placed_fraction": 1.0,
         "seconds_per_brick": 24.673463729736987
       },
-      "bc": {
+      "cloned": {
         "placed": 2,
         "completion": 1.0,
         "placed_fraction": 1.0,
@@ -42,13 +42,13 @@
     "4by4SquareRotated": {
       "bricks": 2,
       "ceiling": 2,
-      "teacher": {
+      "scripted": {
         "placed": 2,
         "completion": 1.0,
         "placed_fraction": 1.0,
         "seconds_per_brick": 24.79160330881155
       },
-      "bc": {
+      "cloned": {
         "placed": 2,
         "completion": 1.0,
         "placed_fraction": 1.0,
@@ -59,40 +59,18 @@
         "completion": 1.0,
         "placed_fraction": 1.0,
         "seconds_per_brick": 24.79160330881155
-      }
-    },
-    "twoLayerWall": {
-      "bricks": 4,
-      "ceiling": 4,
-      "teacher": {
-        "placed": 4,
-        "completion": 1.0,
-        "placed_fraction": 1.0,
-        "seconds_per_brick": 23.386263670356
-      },
-      "bc": {
-        "placed": 4,
-        "completion": 1.0,
-        "placed_fraction": 1.0,
-        "seconds_per_brick": 23.386263670356
-      },
-      "ppo": {
-        "placed": 4,
-        "completion": 1.0,
-        "placed_fraction": 1.0,
-        "seconds_per_brick": 23.386263670356
       }
     },
     "4by4SquareWithUnitBlocks": {
       "bricks": 16,
       "ceiling": 4,
-      "teacher": {
+      "scripted": {
         "placed": 4,
         "completion": 0.0,
         "placed_fraction": 0.25,
         "seconds_per_brick": 23.368174653424724
       },
-      "bc": {
+      "cloned": {
         "placed": 4,
         "completion": 0.0,
         "placed_fraction": 0.25,
@@ -102,312 +80,334 @@
         "placed": 4,
         "completion": 0.0,
         "placed_fraction": 0.25,
-        "seconds_per_brick": 23.328080953712817
+        "seconds_per_brick": 22.757409152545495
+      }
+    },
+    "twoLayerWall": {
+      "bricks": 4,
+      "ceiling": 4,
+      "scripted": {
+        "placed": 4,
+        "completion": 1.0,
+        "placed_fraction": 1.0,
+        "seconds_per_brick": 23.386263670356
+      },
+      "cloned": {
+        "placed": 4,
+        "completion": 1.0,
+        "placed_fraction": 1.0,
+        "seconds_per_brick": 23.386263670356
+      },
+      "ppo": {
+        "placed": 4,
+        "completion": 1.0,
+        "placed_fraction": 1.0,
+        "seconds_per_brick": 23.386263670356
       }
     }
   },
   "bc": {
-    "transitions": 10987,
+    "transitions": 10006,
     "history": [
       {
         "epoch": 0,
-        "loss": 0.8247215747833252,
-        "accuracy": 0.6358839273452759
+        "loss": 0.848282516002655,
+        "accuracy": 0.6127703189849854
       },
       {
         "epoch": 1,
-        "loss": 0.6837546229362488,
-        "accuracy": 0.6868953108787537
+        "loss": 0.7035941481590271,
+        "accuracy": 0.6508753895759583
       },
       {
         "epoch": 2,
-        "loss": 0.63362056016922,
-        "accuracy": 0.7510994076728821
+        "loss": 0.6559579372406006,
+        "accuracy": 0.6786817908287048
       },
       {
         "epoch": 3,
-        "loss": 0.6046860814094543,
-        "accuracy": 0.8003517985343933
+        "loss": 0.6271464824676514,
+        "accuracy": 0.7147271037101746
       },
       {
         "epoch": 4,
-        "loss": 0.5786702632904053,
-        "accuracy": 0.8504837155342102
+        "loss": 0.60370272397995,
+        "accuracy": 0.7610710859298706
       },
       {
         "epoch": 5,
-        "loss": 0.5521812438964844,
-        "accuracy": 0.8583992719650269
+        "loss": 0.5822060108184814,
+        "accuracy": 0.8084449172019958
       },
       {
         "epoch": 6,
-        "loss": 0.5110780000686646,
-        "accuracy": 0.8900615572929382
+        "loss": 0.5603311657905579,
+        "accuracy": 0.8228630423545837
       },
       {
         "epoch": 7,
-        "loss": 0.43612170219421387,
-        "accuracy": 0.9006156325340271
+        "loss": 0.534683883190155,
+        "accuracy": 0.8589083552360535
       },
       {
         "epoch": 8,
-        "loss": 0.3325387239456177,
-        "accuracy": 0.9349164366722107
+        "loss": 0.4963792860507965,
+        "accuracy": 0.8589083552360535
       },
       {
         "epoch": 9,
-        "loss": 0.24925343692302704,
-        "accuracy": 0.9630606770515442
+        "loss": 0.4298105537891388,
+        "accuracy": 0.8784757852554321
       },
       {
         "epoch": 10,
-        "loss": 0.1954677253961563,
-        "accuracy": 0.9709762334823608
+        "loss": 0.3257594704627991,
+        "accuracy": 0.9217301607131958
       },
       {
         "epoch": 11,
-        "loss": 0.1584865003824234,
-        "accuracy": 0.983289361000061
+        "loss": 0.24922102689743042,
+        "accuracy": 0.9423274993896484
       },
       {
         "epoch": 12,
-        "loss": 0.13707709312438965,
-        "accuracy": 0.9806508421897888
+        "loss": 0.1968836635351181,
+        "accuracy": 0.9711637496948242
       },
       {
         "epoch": 13,
-        "loss": 0.12464682012796402,
-        "accuracy": 0.9736147522926331
+        "loss": 0.16257719695568085,
+        "accuracy": 0.9721935987472534
       },
       {
         "epoch": 14,
-        "loss": 0.10972835123538971,
-        "accuracy": 0.9797713160514832
+        "loss": 0.13912223279476166,
+        "accuracy": 0.9742533564567566
       },
       {
         "epoch": 15,
-        "loss": 0.1075136587023735,
-        "accuracy": 0.9709762334823608
+        "loss": 0.12327320873737335,
+        "accuracy": 0.9742533564567566
       },
       {
         "epoch": 16,
-        "loss": 0.09529697149991989,
-        "accuracy": 0.9824098348617554
+        "loss": 0.10773386806249619,
+        "accuracy": 0.976313054561615
       },
       {
         "epoch": 17,
-        "loss": 0.09005682915449142,
-        "accuracy": 0.9815303683280945
+        "loss": 0.10467863827943802,
+        "accuracy": 0.969103991985321
       },
       {
         "epoch": 18,
-        "loss": 0.08684879541397095,
-        "accuracy": 0.9797713160514832
+        "loss": 0.09476843476295471,
+        "accuracy": 0.9752832055091858
       },
       {
         "epoch": 19,
-        "loss": 0.08462538570165634,
-        "accuracy": 0.9788918495178223
+        "loss": 0.0902431458234787,
+        "accuracy": 0.9721935987472534
       },
       {
         "epoch": 20,
-        "loss": 0.07894618064165115,
-        "accuracy": 0.9824098348617554
+        "loss": 0.08228733390569687,
+        "accuracy": 0.9794026613235474
       },
       {
         "epoch": 21,
-        "loss": 0.0771009624004364,
-        "accuracy": 0.9815303683280945
+        "loss": 0.07752209901809692,
+        "accuracy": 0.9845520257949829
       },
       {
         "epoch": 22,
-        "loss": 0.07849065214395523,
-        "accuracy": 0.9771327972412109
+        "loss": 0.07763706892728806,
+        "accuracy": 0.9804325699806213
       },
       {
         "epoch": 23,
-        "loss": 0.07155558466911316,
-        "accuracy": 0.9824098348617554
+        "loss": 0.07093290239572525,
+        "accuracy": 0.9814624190330505
       },
       {
         "epoch": 24,
-        "loss": 0.07134706526994705,
-        "accuracy": 0.983289361000061
+        "loss": 0.07028722763061523,
+        "accuracy": 0.9804325699806213
       },
       {
         "epoch": 25,
-        "loss": 0.07226776331663132,
-        "accuracy": 0.9788918495178223
+        "loss": 0.06838841736316681,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 26,
-        "loss": 0.06927695125341415,
-        "accuracy": 0.9806508421897888
+        "loss": 0.06962384283542633,
+        "accuracy": 0.9814624190330505
       },
       {
         "epoch": 27,
-        "loss": 0.06614166498184204,
-        "accuracy": 0.9806508421897888
+        "loss": 0.06569162756204605,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 28,
-        "loss": 0.06693358719348907,
-        "accuracy": 0.9797713160514832
+        "loss": 0.06234033405780792,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 29,
-        "loss": 0.06722612679004669,
-        "accuracy": 0.9815303683280945
+        "loss": 0.061789777129888535,
+        "accuracy": 0.9845520257949829
       },
       {
         "epoch": 30,
-        "loss": 0.0651291087269783,
-        "accuracy": 0.9815303683280945
+        "loss": 0.06370685249567032,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 31,
-        "loss": 0.0702894777059555,
-        "accuracy": 0.9797713160514832
+        "loss": 0.05603066459298134,
+        "accuracy": 0.9804325699806213
       },
       {
         "epoch": 32,
-        "loss": 0.06250367313623428,
-        "accuracy": 0.9806508421897888
+        "loss": 0.06293017417192459,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 33,
-        "loss": 0.06315204501152039,
-        "accuracy": 0.983289361000061
+        "loss": 0.05745827779173851,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 34,
-        "loss": 0.06562020629644394,
-        "accuracy": 0.9797713160514832
+        "loss": 0.05398891493678093,
+        "accuracy": 0.9845520257949829
       },
       {
         "epoch": 35,
-        "loss": 0.05991096422076225,
-        "accuracy": 0.9824098348617554
+        "loss": 0.05549231171607971,
+        "accuracy": 0.9845520257949829
       },
       {
         "epoch": 36,
-        "loss": 0.06551128625869751,
-        "accuracy": 0.9841688871383667
+        "loss": 0.05420306324958801,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 37,
-        "loss": 0.06261342018842697,
-        "accuracy": 0.9824098348617554
+        "loss": 0.052438221871852875,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 38,
-        "loss": 0.06095413118600845,
-        "accuracy": 0.9824098348617554
+        "loss": 0.056136853992938995,
+        "accuracy": 0.9814624190330505
       },
       {
         "epoch": 39,
-        "loss": 0.05789891257882118,
-        "accuracy": 0.983289361000061
+        "loss": 0.052413370460271835,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 40,
-        "loss": 0.06285621225833893,
-        "accuracy": 0.983289361000061
+        "loss": 0.05193933844566345,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 41,
-        "loss": 0.06407976895570755,
-        "accuracy": 0.9824098348617554
+        "loss": 0.051775939762592316,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 42,
-        "loss": 0.06112544238567352,
-        "accuracy": 0.9815303683280945
+        "loss": 0.05439227446913719,
+        "accuracy": 0.9845520257949829
       },
       {
         "epoch": 43,
-        "loss": 0.0598563514649868,
-        "accuracy": 0.9806508421897888
+        "loss": 0.05151649937033653,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 44,
-        "loss": 0.06425494700670242,
-        "accuracy": 0.9806508421897888
+        "loss": 0.050916992127895355,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 45,
-        "loss": 0.06051158532500267,
-        "accuracy": 0.9806508421897888
+        "loss": 0.05146464332938194,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 46,
-        "loss": 0.06667157262563705,
-        "accuracy": 0.9797713160514832
+        "loss": 0.05010485649108887,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 47,
-        "loss": 0.06089547276496887,
-        "accuracy": 0.9815303683280945
+        "loss": 0.053051069378852844,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 48,
-        "loss": 0.05986559018492699,
-        "accuracy": 0.9797713160514832
+        "loss": 0.049860890954732895,
+        "accuracy": 0.9804325699806213
       },
       {
         "epoch": 49,
-        "loss": 0.06138944998383522,
-        "accuracy": 0.9815303683280945
+        "loss": 0.04933108389377594,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 50,
-        "loss": 0.06196403130888939,
-        "accuracy": 0.9788918495178223
+        "loss": 0.047951653599739075,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 51,
-        "loss": 0.06255509704351425,
-        "accuracy": 0.9788918495178223
+        "loss": 0.048039935529232025,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 52,
-        "loss": 0.06392475217580795,
-        "accuracy": 0.9780123233795166
+        "loss": 0.05024249851703644,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 53,
-        "loss": 0.05764017626643181,
-        "accuracy": 0.9815303683280945
+        "loss": 0.047120366245508194,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 54,
-        "loss": 0.06031591817736626,
-        "accuracy": 0.9797713160514832
+        "loss": 0.04646161571145058,
+        "accuracy": 0.9855818748474121
       },
       {
         "epoch": 55,
-        "loss": 0.05775989964604378,
-        "accuracy": 0.9824098348617554
+        "loss": 0.04682079330086708,
+        "accuracy": 0.9835221171379089
       },
       {
         "epoch": 56,
-        "loss": 0.0608573853969574,
-        "accuracy": 0.9824098348617554
+        "loss": 0.050992708653211594,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 57,
-        "loss": 0.05679284408688545,
-        "accuracy": 0.9815303683280945
+        "loss": 0.04744740203022957,
+        "accuracy": 0.9866117238998413
       },
       {
         "epoch": 58,
-        "loss": 0.060970988124608994,
-        "accuracy": 0.983289361000061
+        "loss": 0.050090234726667404,
+        "accuracy": 0.9824922680854797
       },
       {
         "epoch": 59,
-        "loss": 0.056819021701812744,
-        "accuracy": 0.9824098348617554
+        "loss": 0.046235159039497375,
+        "accuracy": 0.9824922680854797
       }
     ]
   },
@@ -415,99 +415,99 @@
     {
       "batch": 0,
       "completion": 0.43,
-      "placed_fraction": 0.8627896825396826,
-      "seconds_per_brick": 27.278093601101396
+      "placed_fraction": 0.8424384920634921,
+      "seconds_per_brick": 27.248113092546642
     },
     {
       "batch": 20,
-      "completion": 0.515,
-      "placed_fraction": 0.8871626984126985,
-      "seconds_per_brick": 27.269006295303434
+      "completion": 0.465,
+      "placed_fraction": 0.8557361111111113,
+      "seconds_per_brick": 27.245547911934256
     },
     {
       "batch": 40,
-      "completion": 0.66,
-      "placed_fraction": 0.9291031746031746,
-      "seconds_per_brick": 27.241212931572917
+      "completion": 0.63,
+      "placed_fraction": 0.9094702380952381,
+      "seconds_per_brick": 27.224984796732695
     },
     {
       "batch": 60,
-      "completion": 0.725,
-      "placed_fraction": 0.9446805555555556,
-      "seconds_per_brick": 27.22816898534021
+      "completion": 0.69,
+      "placed_fraction": 0.9257460317460317,
+      "seconds_per_brick": 27.192986750428183
     },
     {
       "batch": 80,
-      "completion": 0.75,
-      "placed_fraction": 0.9496309523809523,
-      "seconds_per_brick": 27.224259378650917
+      "completion": 0.735,
+      "placed_fraction": 0.9372619047619049,
+      "seconds_per_brick": 27.15449273212799
     },
     {
       "batch": 100,
-      "completion": 0.775,
-      "placed_fraction": 0.9546448412698413,
-      "seconds_per_brick": 27.21551943968109
+      "completion": 0.76,
+      "placed_fraction": 0.9450178571428571,
+      "seconds_per_brick": 27.152973823551733
     },
     {
       "batch": 120,
-      "completion": 0.805,
-      "placed_fraction": 0.9607896825396826,
-      "seconds_per_brick": 27.203683206899086
+      "completion": 0.75,
+      "placed_fraction": 0.9413948412698412,
+      "seconds_per_brick": 27.169969604728884
     },
     {
       "batch": 140,
-      "completion": 0.83,
-      "placed_fraction": 0.9650813492063491,
-      "seconds_per_brick": 27.181298785069618
+      "completion": 0.78,
+      "placed_fraction": 0.9474424603174603,
+      "seconds_per_brick": 27.155758996377042
     },
     {
       "batch": 160,
-      "completion": 0.83,
-      "placed_fraction": 0.9644623015873016,
-      "seconds_per_brick": 27.183936908506325
+      "completion": 0.795,
+      "placed_fraction": 0.9472003968253968,
+      "seconds_per_brick": 27.14905473384787
     },
     {
       "batch": 180,
-      "completion": 0.855,
-      "placed_fraction": 0.9695932539682539,
-      "seconds_per_brick": 27.167758339392087
+      "completion": 0.815,
+      "placed_fraction": 0.9525079365079365,
+      "seconds_per_brick": 27.137918305352624
     },
     {
       "batch": 200,
-      "completion": 0.84,
-      "placed_fraction": 0.9656626984126985,
-      "seconds_per_brick": 27.17330058123095
+      "completion": 0.815,
+      "placed_fraction": 0.9535436507936507,
+      "seconds_per_brick": 27.137826783033404
     },
     {
       "batch": 220,
-      "completion": 0.86,
-      "placed_fraction": 0.9706984126984127,
-      "seconds_per_brick": 27.16453162570623
+      "completion": 0.81,
+      "placed_fraction": 0.9528690476190477,
+      "seconds_per_brick": 27.14224513713488
     },
     {
       "batch": 240,
-      "completion": 0.875,
-      "placed_fraction": 0.9749960317460318,
-      "seconds_per_brick": 27.160694695877158
+      "completion": 0.825,
+      "placed_fraction": 0.9568472222222223,
+      "seconds_per_brick": 27.135256369108916
     },
     {
       "batch": 260,
-      "completion": 0.88,
-      "placed_fraction": 0.9747579365079365,
-      "seconds_per_brick": 27.16195597239803
+      "completion": 0.84,
+      "placed_fraction": 0.9552440476190478,
+      "seconds_per_brick": 27.11106113803958
     },
     {
       "batch": 280,
-      "completion": 0.885,
-      "placed_fraction": 0.9748849206349207,
-      "seconds_per_brick": 27.16012350269767
+      "completion": 0.82,
+      "placed_fraction": 0.9477400793650794,
+      "seconds_per_brick": 27.12127785245937
     },
     {
       "batch": 299,
-      "completion": 0.895,
-      "placed_fraction": 0.9755079365079365,
-      "seconds_per_brick": 27.153342029492894
+      "completion": 0.82,
+      "placed_fraction": 0.9525119047619048,
+      "seconds_per_brick": 27.131350646321117
     }
   ],
-  "seconds": 153.09454137505963
+  "seconds": 206.61376745800953
 }

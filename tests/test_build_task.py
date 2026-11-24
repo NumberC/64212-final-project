@@ -72,7 +72,7 @@ def test_time_depends_on_order():
 def test_generator():
     rng = np.random.default_rng(0)
     for _ in range(20):
-        final_configuration = E.random_final_configuration(rng)
+        final_configuration = E.generate_random_final_configuration(rng)
         assert E.max_placeable(final_configuration) == len(final_configuration)
     print("[ok] generated final configurations are all buildable")
 

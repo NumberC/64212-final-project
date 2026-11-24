@@ -68,7 +68,7 @@ def test_rrt_avoids_dead_end():
 
 
 def test_rrt_travel_is_clear():
-    final_configuration = E.random_final_configuration(np.random.default_rng(3))
+    final_configuration = E.generate_random_final_configuration(np.random.default_rng(3))
     rrt = SheetRRT(final_configuration)
     order, waypoints = rrt.plan()
     assert len(order) == len(final_configuration)

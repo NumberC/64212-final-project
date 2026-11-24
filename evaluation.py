@@ -43,7 +43,7 @@ def evaluate(planner, name, runs=1, seed=0, simulate=True, meshcat=False, **opti
     """
     rows = []
     for s in range(seed, seed + runs):
-        final_configuration = (build_task.random_final_configuration(np.random.default_rng(s))
+        final_configuration = (build_task.generate_random_final_configuration(np.random.default_rng(s))
                                if name == "random"
                                else final_configurations.load(name))
         start = time.perf_counter()

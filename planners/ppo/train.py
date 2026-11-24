@@ -52,7 +52,7 @@ def gae_advantages(rewards, values, next_values, lam=0.95):
 
 def final_configurations(seed, count):
     rng = np.random.default_rng(seed)
-    return [E.random_final_configuration(rng) for _ in range(count)]
+    return [E.generate_random_final_configuration(rng) for _ in range(count)]
 
 
 def summary(envs):
@@ -117,7 +117,7 @@ def collect(policy, rng, episodes):
     """One on-policy batch on fresh final configurations, with GAE and reward-to-go."""
     batch = dict(features=[], masks=[], actions=[], log_probs=[], advantages=[], returns=[])
     for _ in range(episodes):
-        env = E.BuildEnv(E.random_final_configuration(rng))
+        env = E.BuildEnv(E.generate_random_final_configuration(rng))
         rewards, values = [], []
         while not env.done:
             k, log_prob, value, f, m = policy.act(env)

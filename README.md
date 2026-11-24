@@ -77,3 +77,20 @@ simulation/    scene.py builds the world, arm_motion.py moves the arm
 planners/      build_task.py is the shared problem; ppo/ and rrt/ are the two approaches
 tests/
 ```
+
+## Experiments for the report
+
+`report.py` runs the experiments comparing the approaches and draws the
+report's figures and tables into `results/report/`. The code is in
+`experiments/` (start with `experiments/__init__.py`).
+
+```sh
+uv run report.py settle     # do the test structures stand in Drake?
+uv run report.py overlap    # are they disjoint from PPO's training structures?
+uv run report.py clutter    # success as structures grow (rules only, minutes)
+uv run report.py density    # success as the same bricks are packed tighter
+uv run report.py noise      # success as noise in the supply brick poses grows (Drake, ~35 min)
+uv run report.py plot       # figures and tables from the runs so far
+```
+
+A sweep can be stopped and restarted; finished runs are kept.

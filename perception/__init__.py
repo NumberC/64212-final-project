@@ -2,6 +2,6 @@
 
   cameras.yaml   the camera, mounted on the gripper
   camera.py      point the camera at a plate (IK) and take point clouds
-  perceive.py    point clouds -> CSV rows (segment, PCA, ICP, snap), and the
+  perceive.py    point clouds -> CSV rows (segment, footprint, ICP, snap), and the
                  hook that makes every planner look at the supply plate first
 """

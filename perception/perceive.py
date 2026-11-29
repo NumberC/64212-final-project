@@ -2,8 +2,8 @@
 
 For each brick:
   1. segment   keep the points the label image says are that brick, then downsample
-  2. PCA       the points' principal axes give the brick's yaw and size (its shape)
-  3. ICP       align a model of that shape to the points to get its pose
+  2. footprint the smallest box around the points (seen from above) gives its yaw and size
+  3. ICP       align a model of that size to the points, starting from that guess, to get its pose
   4. snap      round the pose to the nearest stud cell, and name its color
 """
 
@@ -49,7 +49,7 @@ def perceive(final_configuration, plate="board", noise_mm=0.0, meshcat=None):
             rows.append(None)  # hidden from every view
             continue
         points = cloud.xyzs()
-        shape, yaw = pca(points)
+        shape, yaw = footprint(points)
         X_guess = RigidTransform(RotationMatrix.MakeZRotation(yaw),
                                  [*points[:2].mean(axis=1), points[2].max() - size(shape).height])
         X_WB = icp(model_points(shape), points, X_guess)
@@ -72,16 +72,29 @@ def segment(pictures, label):
     return cloud.VoxelizedDownSample(0.002)
 
 
-def pca(points):
-    """The brick's shape and yaw from the principal axes of its points (seen from above)."""
+def footprint(points):
+    """The brick's shape (W, L) and the yaw of its long side, from its points seen from above.
+
+    Turn a box around the points, from 0 to 90 degrees, and keep the turn
+    where the box is smallest: there it lines up with the brick's sides.
+    """
     xy = points[:2] - points[:2].mean(axis=1, keepdims=True)
-    _, axes = np.linalg.eigh(xy @ xy.T)  # columns: short axis, long axis
-    along = axes.T @ xy
-    # How far the points spread along each axis, in studs. The 2nd to 98th
-    # percentile ignores the few noisy stray points at the edges.
-    short, long = (np.percentile(along, 98, axis=1) - np.percentile(along, 2, axis=1)) / lego.PITCH
-    shape = (max(1, round(long)), max(1, round(short)))  # (W, L), W >= L as in the CSVs
-    return shape, np.arctan2(axes[1, 1], axes[0, 1])
+    yaw = min(np.radians(np.arange(0, 90, 2)), key=lambda t: np.prod(spread(xy, t)))
+    along, across = spread(xy, yaw)
+    if along < across:  # make yaw point along the long side
+        yaw, along, across = yaw + np.pi / 2, across, along
+    shape = (max(1, round(along)), max(1, round(across)))  # (W, L), W >= L as in the CSVs
+    return shape, yaw
+
+
+def spread(xy, yaw):
+    """How far the points spread along the yaw direction and across it, in studs.
+
+    The 2nd to 98th percentile ignores the few noisy stray points at the edges.
+    """
+    c, s = np.cos(yaw), np.sin(yaw)
+    along = np.array([[c, s], [-s, c]]) @ xy
+    return (np.percentile(along, 98, axis=1) - np.percentile(along, 2, axis=1)) / lego.PITCH
 
 
 def model_points(shape, step=0.002):
@@ -152,9 +165,11 @@ def same_structure(rows, final_configuration):
 ######################################################################
 ## Planners pick each supply brick where the camera saw it
 ######################################################################
-# Planners get brick poses from brick_models.world_pose. While a planner runs,
-# with_cameras swaps that function for one that asks the camera which supply
-# cell each brick is on.
+# Planners get brick poses from brick_models.world_pose, and expect brick i on
+# the supply plate at brick_models.supply_cells(...)[i]. The bricks may really
+# be somewhere else (main.py --shuffle-supply). So while a planner runs,
+# with_cameras swaps world_pose for one that sends the robot to the cell where
+# the camera saw a brick of the right size and color.
 
 USE_CAMERAS = True  # main.py --exact-state sets this to False
 
@@ -165,16 +180,30 @@ def look_at_supply(final_configuration):
     return perceive(list(final_configuration), "supply")
 
 
+def match_to_cells(final_configuration, seen):
+    """{cell the planner expects brick i on: cell the camera saw a matching brick on}.
+
+    A seen brick matches if its size (W, L) and color are the brick's; each
+    seen brick is used once. (Which brick is which comes only from what the
+    camera saw, not from the simulator's labels.)
+    """
+    unused = [row for row in seen if row is not None]
+    cells = {}
+    for brick, expected in zip(final_configuration, brick_models.supply_cells(final_configuration)):
+        match = next((row for row in unused if row[:2] == tuple(brick[:2]) and row[6] == brick[6]), None)
+        if match:
+            unused.remove(match)
+            cells[expected] = match[2:4]
+    return cells
+
+
 def with_cameras(planner):
     """The planner, but it looks at the supply plate with the camera first."""
     @functools.wraps(planner)
     def plan(final_configuration, *args, **kwargs):
         if not USE_CAMERAS:
             return planner(final_configuration, *args, **kwargs)
-        seen = look_at_supply(tuple(map(tuple, final_configuration)))
-        expected_cells = brick_models.supply_cells(final_configuration)
-        # expected cell -> the cell the camera saw that brick on
-        seen_cell = {cell: row[2:4] for cell, row in zip(expected_cells, seen) if row is not None}
+        seen_cell = match_to_cells(final_configuration, look_at_supply(tuple(map(tuple, final_configuration))))
         world_pose = brick_models.world_pose  # (the experiments may have swapped it too)
 
         def world_pose_from_camera(W, L, x, y, rotation, level=0, origin=lego.BOARD_ORIGIN):

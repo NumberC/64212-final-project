@@ -4,6 +4,7 @@ Meshcat viewer. Nothing here plans or moves the arm."""
 import functools
 import time
 
+import numpy as np
 from manipulation.station import AppendDirectives, LoadScenario, MakeHardwareStation
 from pydrake.all import (
     ConstantVectorSource,
@@ -18,6 +19,9 @@ from physical.lego import brick_models
 from physical.lego import specifications as lego
 
 BROWSER_WAIT = 15.0  # seconds a new viewer waits for a browser to connect
+# main.py --shuffle-supply: put the supply bricks in a random order the planners
+# aren't told, so the robot can only find them with its camera.
+SHUFFLE_SUPPLY = None  # None: in order; a number: the seed of the random order
 
 
 @functools.cache
@@ -62,13 +66,29 @@ def _brick(name, W, L, x, y, rotation, level, color, origin):
 """
 
 
+def supply_layout(final_configuration):
+    """The cell each brick really sits on, on the supply plate.
+
+    Normally the planners' assumption, brick_models.supply_cells (packed in
+    order). With SHUFFLE_SUPPLY set, packed in a random order (seeded by it) instead.
+    """
+    if SHUFFLE_SUPPLY is None:
+        return brick_models.supply_cells(final_configuration)
+    order = np.random.default_rng(SHUFFLE_SUPPLY).permutation(len(final_configuration))
+    cells = brick_models.supply_cells([final_configuration[i] for i in order])
+    layout = [None] * len(final_configuration)
+    for i, cell in zip(order, cells):
+        layout[i] = cell
+    return layout
+
+
 def make_scenario(final_configuration, state="start"):
     """The robot, both plates and brick i as model lego_i: on the supply plate
     ("start") or at its target ("goal")."""
     parts = [_plate("baseplate", lego.BOARD_STUDS, lego.BOARD_ORIGIN, "green"),
              _plate("supply", lego.SUPPLY_STUDS, lego.SUPPLY_ORIGIN, (0.6, 0.6, 0.6, 1))]
     for i, ((W, L, x, y, rot, level, color), (sx, sy)) in enumerate(
-            zip(final_configuration, brick_models.supply_cells(final_configuration))):
+            zip(final_configuration, supply_layout(final_configuration))):
         if state == "goal":
             parts.append(_brick(f"lego_{i}", W, L, x, y, rot, level, color, lego.BOARD_ORIGIN))
         else:

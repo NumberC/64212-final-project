@@ -5,6 +5,7 @@
   uv run main.py run   --planner ppo rrt scripted --final-configuration random --runs 100 --plan-only
   uv run main.py train --seed 0
   uv run main.py perceive --final-configuration twoLayerWall [--noise-mm 2] [--meshcat]
+  uv run main.py --shuffle-supply run --planner scripted --final-configuration twoLayerWall [--meshcat]
 """
 
 import argparse
@@ -36,6 +37,11 @@ def main():
     parser.add_argument("--exact-state", action="store_true",
                         help="give the planners the supply bricks' exact poses instead of "
                              "what the cameras see")
+    parser.add_argument("--shuffle-supply", action="store_true",
+                        help="put the supply bricks in a random order the planners aren't told "
+                             "(only the camera can find them); a new order every time")
+    parser.add_argument("--shuffle-seed", type=int,
+                        help="with --shuffle-supply, repeat the order this seed gives")
     parser.add_argument("--point-stiffness", type=float, default=lego.PARAMS.point_stiffness,
                         help="point contact stiffness in N/m")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -77,6 +83,13 @@ def main():
     lego.PARAMS = dataclasses.replace(
         lego.PARAMS, collision=args.collision, contact_model=args.contact,
         clearance_mm=args.clearance_mm, point_stiffness=args.point_stiffness)
+    if args.shuffle_supply:
+        import random
+
+        from simulation import scene
+
+        scene.SHUFFLE_SUPPLY = random.randrange(10**6) if args.shuffle_seed is None else args.shuffle_seed
+        print(f"supply shuffled with seed {scene.SHUFFLE_SUPPLY} (--shuffle-seed {scene.SHUFFLE_SUPPLY} repeats it)")
     if args.exact_state:
         from perception import perceive as perception
 

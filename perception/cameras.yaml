@@ -1,0 +1,15 @@
+# One RGB-D camera, mounted on the gripper (in the scenario format
+# HardwareStation reads). The gripper body frame has the fingers along its +y.
+# The camera sits 5 cm to the side of the fingers (along the gripper's z) and
+# looks along them: Drake cameras look along their own +z, so the camera is
+# turned -90 degrees about x. The fingers are nearer than the depth range's
+# 0.1 m minimum, so they never show up in the point cloud.
+cameras:
+  wrist:
+    name: wrist
+    depth: true
+    label: true
+    X_PB:
+      base_frame: wsg::body
+      translation: [0.0, 0.0, 0.05]
+      rotation: !Rpy { deg: [-90.0, 0.0, 0.0] }

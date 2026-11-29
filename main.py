@@ -4,6 +4,7 @@
   uv run main.py run   --planner rrt --final-configuration twoLayerWall --runs 20 --seed 0 [--meshcat]
   uv run main.py run   --planner ppo rrt scripted --final-configuration random --runs 100 --plan-only
   uv run main.py train --seed 0
+  uv run main.py perceive --final-configuration twoLayerWall [--noise-mm 2] [--meshcat]
 """
 
 import argparse
@@ -32,6 +33,9 @@ def main():
                         default=lego.PARAMS.contact_model, help="brick contact model")
     parser.add_argument("--clearance-mm", type=float, default=lego.PARAMS.clearance_mm,
                         help="real-scale stud clearance in mm (negative gives a press fit)")
+    parser.add_argument("--exact-state", action="store_true",
+                        help="give the planners the supply bricks' exact poses instead of "
+                             "what the cameras see")
     parser.add_argument("--point-stiffness", type=float, default=lego.PARAMS.point_stiffness,
                         help="point contact stiffness in N/m")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -56,6 +60,12 @@ def main():
     train = commands.add_parser("train", help="behavior cloning then PPO")
     train.add_argument("--seed", type=int, default=0)
 
+    perceive = commands.add_parser("perceive", help="read a built structure back with the gripper camera")
+    perceive.add_argument("--final-configuration", default="twoLayerWall")
+    perceive.add_argument("--noise-mm", type=float, default=0.0, help="sensor noise added to every point, in mm")
+    perceive.add_argument("--meshcat", action="store_true",
+                          help="show the look poses, point clouds and ICP fits in Meshcat")
+
     args = parser.parse_args()
     if not math.isfinite(args.clearance_mm):
         parser.error("--clearance-mm must be a number and finite")
@@ -67,6 +77,10 @@ def main():
     lego.PARAMS = dataclasses.replace(
         lego.PARAMS, collision=args.collision, contact_model=args.contact,
         clearance_mm=args.clearance_mm, point_stiffness=args.point_stiffness)
+    if args.exact_state:
+        from perception import perceive as perception
+
+        perception.USE_CAMERAS = False
 
     if args.command == "view":
         from physical.lego import final_configurations
@@ -84,6 +98,21 @@ def main():
                                 not args.plan_only,
                            args.meshcat, **dict(args.planner_option))
         if args.meshcat and not args.plan_only:
+            input("Press Enter to quit.")
+    elif args.command == "perceive":
+        from perception import perceive as perception
+        from physical.lego import final_configurations
+
+        from simulation import scene
+
+        final_configuration = final_configurations.load(args.final_configuration)
+        meshcat = scene.viewer() if args.meshcat else None
+        rows = perception.perceive(final_configuration, "board", args.noise_mm, meshcat)
+        print("# W, L, x, y, rotation, level, color")
+        for row in rows:
+            print(",".join(map(str, row)) if row else "(a brick the camera never saw)")
+        print("matches the CSV:", perception.same_structure(rows, final_configuration))
+        if args.meshcat:
             input("Press Enter to quit.")
     else:
         from planners.ppo import train as ppo_train

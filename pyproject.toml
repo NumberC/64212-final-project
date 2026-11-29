@@ -7,6 +7,7 @@ dependencies = [
     "drake>=1.57",
     "manipulation>=2026.9.17",
     "numpy>=2",
+    "scipy>=1.18.1",
     "torch>=2.6",
 ]
 

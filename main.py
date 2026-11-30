@@ -13,6 +13,8 @@ import dataclasses
 import json
 import math
 
+import numpy as np
+
 from physical.lego import specifications as lego
 
 
@@ -67,7 +69,9 @@ def main():
     train.add_argument("--seed", type=int, default=0)
 
     perceive = commands.add_parser("perceive", help="read a built structure back with the gripper camera")
-    perceive.add_argument("--final-configuration", default="twoLayerWall")
+    perceive.add_argument("--final-configuration", default="twoLayerWall",
+                          help="name, CSV path, or 'random'")
+    perceive.add_argument("--seed", type=int, default=0, help="which random structure")
     perceive.add_argument("--noise-mm", type=float, default=0.0, help="sensor noise added to every point, in mm")
     perceive.add_argument("--meshcat", action="store_true",
                           help="show the look poses, point clouds and ICP fits in Meshcat")
@@ -118,7 +122,11 @@ def main():
 
         from simulation import scene
 
-        final_configuration = final_configurations.load(args.final_configuration)
+        from planners import build_task
+
+        final_configuration = (
+            build_task.generate_random_final_configuration(np.random.default_rng(args.seed))
+            if args.final_configuration == "random" else final_configurations.load(args.final_configuration))
         meshcat = scene.viewer() if args.meshcat else None
         rows = perception.perceive(final_configuration, "board", args.noise_mm, meshcat)
         print("# W, L, x, y, rotation, level, color")
